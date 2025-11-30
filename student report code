@@ -1,0 +1,99 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+// ---------- Base Class For Polymorphism ----------
+class GradeFormat {
+public:
+    virtual void displayGrade(float avg) { }   // virtual function
+};
+
+// ---------- First Grade Format ----------
+class SimpleGrade : public GradeFormat {
+public:
+    void displayGrade(float avg) override {
+        if (avg >= 90) cout << "Grade: A\n";
+        else if (avg >= 75) cout << "Grade: B\n";
+        else if (avg >= 60) cout << "Grade: C\n";
+        else cout << "Grade: D\n";
+    }
+};
+
+// ---------- Second Grade Format ----------
+class DetailedGrade : public GradeFormat {
+public:
+    void displayGrade(float avg) override {
+        cout << "Average: " << avg << "\n";
+        if (avg >= 90) cout << "Excellent Performance\n";
+        else if (avg >= 75) cout << "Very Good Performance\n";
+        else if (avg >= 60) cout << "Good Performance\n";
+        else cout << "Needs Improvement\n";
+    }
+};
+
+// ---------- Student Class ----------
+class Student {
+private:
+    int roll;
+    int m1, m2, m3;
+
+public:
+    void input() {
+        cout << "Enter Roll Number: ";
+        cin >> roll;
+
+        cout << "Enter marks in 3 subjects: ";
+        cin >> m1 >> m2 >> m3;
+    }
+
+    // ------- Function Overloading to Calculate Average -------
+    float average(int a, int b, int c) {           // Method 1
+        return (a + b + c) / 3.0;
+    }
+
+    float average(int marks[]) {                   // Method 2
+        return (marks[0] + marks[1] + marks[2]) / 3.0;
+    }
+
+    float calculateAverage() {
+        int arr[3] = {m1, m2, m3};
+        return average(arr);                       // Using overloaded function
+    }
+
+    // ------- Save to File -------
+    void saveToFile(float avg) {
+        ofstream fout("StudentReport.txt", ios::app);
+        fout << "Roll No: " << roll 
+             << " | Marks: " << m1 << ", " << m2 << ", " << m3
+             << " | Average: " << avg << "\n";
+        fout.close();
+    }
+};
+
+// ---------- MAIN PROGRAM ----------
+int main() {
+    Student s;
+    s.input();
+
+ float avg = s.calculateAverage();
+    cout << "\nAverage Marks = " << avg << endl;
+
+    // Save student report to file
+    s.saveToFile(avg);
+    cout << "Student record saved to StudentReport.txt\n\n";
+
+    // ---------- Polymorphism ----------
+    GradeFormat* g;
+
+    cout << "---- Simple Grade Format ----\n";
+    g = new SimpleGrade();
+    g->displayGrade(avg);
+    delete g;
+
+    cout << "\n---- Detailed Grade Format ----\n";
+    g = new DetailedGrade();
+    g->displayGrade(avg);
+    delete g;
+
+    return 0;
+}
